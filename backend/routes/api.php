@@ -19,6 +19,13 @@ use Illuminate\Support\Facades\Route;
 | Public API Routes
 |--------------------------------------------------------------------------
 */
+// Health Check untuk Render
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'message' => 'SmartResto API is running'
+    ]);
+});
 
 // Staff Auth (Email & Password)
 Route::post('/auth/login', [AuthController::class, 'login']);
