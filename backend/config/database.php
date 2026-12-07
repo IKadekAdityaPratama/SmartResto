@@ -3,19 +3,32 @@
 use Illuminate\Support\Str;
 
 $resolveMysqlSslCa = static function (): ?string {
+    $isValidPem = static function (string $path): bool {
+        if (!is_file($path) || !is_readable($path)) {
+            return false;
+        }
+        $content = @file_get_contents($path);
+        return is_string($content) && str_contains($content, 'BEGIN CERTIFICATE') && @openssl_x509_parse($content) !== false;
+    };
+
     $configured = env('MYSQL_ATTR_SSL_CA');
-    if (is_string($configured) && $configured !== '' && file_exists($configured)) {
+    if (is_string($configured) && $configured !== '' && $isValidPem($configured)) {
         return $configured;
     }
 
-    if (file_exists('/tmp/tidb-ca.pem')) {
+    if ($isValidPem('/tmp/tidb-ca.pem')) {
         return '/tmp/tidb-ca.pem';
     }
 
-    // Fallback to system CA bundle inside Linux/Docker containers (e.g., for TiDB Cloud on port 4000)
+    // Use bundled public TiDB / ISRG Root X1 CA certificate for remote hosts
     if (env('DB_HOST') && env('DB_HOST') !== '127.0.0.1' && env('DB_HOST') !== 'localhost') {
+        $bundledCa = base_path('certs/ca.pem');
+        if ($isValidPem($bundledCa)) {
+            return $bundledCa;
+        }
+
         $systemCa = '/etc/ssl/certs/ca-certificates.crt';
-        if (file_exists($systemCa)) {
+        if (is_file($systemCa) && is_readable($systemCa)) {
             return $systemCa;
         }
     }
