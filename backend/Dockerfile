@@ -30,4 +30,4 @@ RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
 
 EXPOSE 10000
 
-CMD ["apache2-foreground"]
+CMD ["bash", "-c", "if [ -n \"$TIDB_CA_CERT\" ]; then printf '%s' \"$TIDB_CA_CERT\" > /tmp/tidb-ca.pem; fi; apache2-foreground"]
