@@ -1,7 +1,31 @@
 <?php
 
 use Illuminate\Support\Str;
-use Pdo\Mysql;
+
+$resolveMysqlSslCa = static function (): ?string {
+    $configured = env('MYSQL_ATTR_SSL_CA');
+    if (is_string($configured) && $configured !== '' && file_exists($configured)) {
+        return $configured;
+    }
+
+    if (file_exists('/tmp/tidb-ca.pem')) {
+        return '/tmp/tidb-ca.pem';
+    }
+
+    // Fallback to system CA bundle inside Linux/Docker containers (e.g., for TiDB Cloud on port 4000)
+    if (env('DB_HOST') && env('DB_HOST') !== '127.0.0.1' && env('DB_HOST') !== 'localhost') {
+        $systemCa = '/etc/ssl/certs/ca-certificates.crt';
+        if (file_exists($systemCa)) {
+            return $systemCa;
+        }
+    }
+
+    return null;
+};
+
+$mysqlSslCaAttr = defined('Pdo\Mysql::ATTR_SSL_CA')
+    ? \Pdo\Mysql::ATTR_SSL_CA
+    : (defined('PDO::MYSQL_ATTR_SSL_CA') ? \PDO::MYSQL_ATTR_SSL_CA : 1009);
 
 return [
 
@@ -60,7 +84,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlSslCaAttr => $resolveMysqlSslCa(),
             ]) : [],
         ],
 
@@ -80,7 +104,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlSslCaAttr => $resolveMysqlSslCa(),
             ]) : [],
         ],
 

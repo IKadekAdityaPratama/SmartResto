@@ -1,8 +1,8 @@
-
 FROM php:8.3-apache
 
 RUN apt-get update && apt-get install -y \
-    git unzip libzip-dev libicu-dev \
+    git unzip libzip-dev libicu-dev ca-certificates \
+    && update-ca-certificates \
     && docker-php-ext-install pdo_mysql intl zip bcmath \
     && a2enmod rewrite headers \
     && apt-get clean \
@@ -30,4 +30,4 @@ RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
 
 EXPOSE 10000
 
-CMD ["bash", "-c", "if [ -n \"$TIDB_CA_CERT\" ]; then printf '%s' \"$TIDB_CA_CERT\" > /tmp/tidb-ca.pem; fi; apache2-foreground"]
+CMD ["bash", "-c", "if [ -n \"$TIDB_CA_CERT\" ]; then printf '%b' \"$TIDB_CA_CERT\" > /tmp/tidb-ca.pem; fi; php artisan config:clear >/dev/null 2>&1 || true; php artisan storage:link >/dev/null 2>&1 || true; apache2-foreground"]
