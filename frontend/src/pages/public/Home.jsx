@@ -58,7 +58,7 @@ export default function Home() {
               </h1>
 
               <p className="text-base sm:text-lg text-stone-600 max-w-2xl leading-relaxed">
-                Nikmati hidangan daging Wagyu juicy, racikan pasta Italia creamy, dan kopi artisanal segar. Dilengkapi sistem POS kasir berkecepatan tinggi serta rekomendasi menu personal berbasis kecerdasan buatan.
+                Rasakan pengalaman bersantap premium dalam suasana elegan dengan pelayanan berkelas dan cita rasa istimewa. Didukung teknologi POS modern berkecepatan tinggi serta kecerdasan buatan yang menghadirkan rekomendasi personal untuk pengalaman bersantap yang lebih praktis, eksklusif, dan berkesan.
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">

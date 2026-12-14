@@ -22,7 +22,7 @@ class AiController extends Controller
             'menu_ids.*' => 'integer',
         ]);
 
-        $recommendation = $this->aiService->getUpsellRecommendation($request->menu_ids);
+        $recommendation = $this->aiService->getUpsellRecommendation($request->input('menu_ids'));
 
         return response()->json([
             'success' => $recommendation !== null,
@@ -33,10 +33,14 @@ class AiController extends Controller
     public function recommendMenu(Request $request)
     {
         $request->validate([
-            'query' => 'required|string|max:300',
+            'query' => 'required|string|min:2|max:300',
+        ], [
+            'query.required' => 'Silakan masukkan keinginan makanan atau minuman Anda.',
+            'query.min' => 'Pertanyaan minimal 2 karakter.',
         ]);
 
-        $result = $this->aiService->recommendMenuFromQuery($request->query('query', $request->input('query')));
+        $userQuery = (string) ($request->input('query') ?? $request->query('query', ''));
+        $result = $this->aiService->recommendMenuFromQuery($userQuery);
 
         return response()->json([
             'success' => true,

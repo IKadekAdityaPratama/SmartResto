@@ -16,8 +16,15 @@ class MenuResource extends JsonResource
     public function toArray(Request $request): array
     {
         $imageUrl = $this->gambar;
-        if ($imageUrl && !Str::startsWith($imageUrl, ['http://', 'https://'])) {
-            $imageUrl = url('storage/' . ltrim($imageUrl, '/'));
+        if ($imageUrl) {
+            // Normalize local localhost/127.0.0.1 storage URLs to relative /storage/... path
+            if (preg_match('#^https?://(127\.0\.0\.1|localhost)(:\d+)?(/storage/.*)$#i', $imageUrl, $matches)) {
+                $imageUrl = $matches[3];
+            } elseif (Str::startsWith($imageUrl, ['/storage/', 'storage/'])) {
+                $imageUrl = '/' . ltrim($imageUrl, '/');
+            } elseif (!Str::startsWith($imageUrl, ['http://', 'https://'])) {
+                $imageUrl = '/storage/' . ltrim($imageUrl, '/');
+            }
         }
 
         return [

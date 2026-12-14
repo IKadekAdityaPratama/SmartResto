@@ -252,7 +252,13 @@ export default function Dashboard() {
                     #{index + 1}
                   </span>
                   <img
-                    src={item.menu?.gambar}
+                    src={
+                      item.menu?.gambar &&
+                      !item.menu.gambar.startsWith('http') &&
+                      !item.menu.gambar.startsWith('/')
+                        ? `/storage/${item.menu.gambar}`
+                        : item.menu?.gambar
+                    }
                     alt={item.menu?.nama_menu}
                     className="w-10 h-10 rounded-xl object-cover shrink-0"
                   />

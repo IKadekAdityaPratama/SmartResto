@@ -157,6 +157,9 @@ class MenuController extends Controller
             $imagePath = $request->file('img')->store('menus', 'public');
         } elseif ($request->filled('gambar')) {
             $imagePath = $request->gambar;
+            if (Str::startsWith($imagePath, '/storage/')) {
+                $imagePath = Str::after($imagePath, '/storage/');
+            }
         }
 
         $menu->update([

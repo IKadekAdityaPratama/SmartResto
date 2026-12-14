@@ -30,6 +30,7 @@ export default function Catalog() {
   const [aiQuery, setAiQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResult, setAiResult] = useState(null);
+  const [aiError, setAiError] = useState('');
 
   // Fetch Categories
   const { data: categories = [] } = useQuery({
@@ -63,12 +64,17 @@ export default function Catalog() {
 
     setAiLoading(true);
     setAiResult(null);
+    setAiError('');
 
     try {
-      const res = await aiApi.recommendMenu(aiQuery);
+      const res = await aiApi.recommendMenu(aiQuery.trim());
       setAiResult(res.data.data);
     } catch (err) {
       console.error('AI Recommend error:', err);
+      setAiError(
+        err.response?.data?.message ||
+          'Gagal menghubungi asisten AI. Silakan coba lagi beberapa saat.'
+      );
     } finally {
       setAiLoading(false);
     }
@@ -177,6 +183,13 @@ export default function Catalog() {
             ))}
           </div>
 
+          {/* AI Error Box */}
+          {aiError && (
+            <div className="mt-4 p-4 rounded-2xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs">
+              {aiError}
+            </div>
+          )}
+
           {/* AI Result Box */}
           {aiResult && (
             <div className="mt-4 p-5 rounded-2xl bg-stone-800/90 border border-amber-500/40 space-y-4 animate-in fade-in duration-300">
@@ -194,8 +207,8 @@ export default function Catalog() {
                 </div>
               </div>
 
-              {/* Matched Menus */}
-              {aiResult.menus && aiResult.menus.length > 0 && (
+              {/* Matched Menus or Empty State */}
+              {aiResult.menus && aiResult.menus.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                   {aiResult.menus.map((m) => (
                     <div
@@ -221,6 +234,10 @@ export default function Catalog() {
                     </div>
                   ))}
                 </div>
+              ) : (
+                <p className="text-xs text-stone-400 pt-1">
+                  Belum ada menu yang cocok dengan permintaan tersebut. Silakan coba kata kunci lain.
+                </p>
               )}
             </div>
           )}

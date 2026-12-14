@@ -24,7 +24,7 @@ export default function AiUpsellModal({ recommendation, onAdd, onClose }) {
         <div className="flex items-center justify-between mb-2.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-stone-950 shadow-sm shadow-amber-500/30">
             <Sparkles className="w-3 h-3 fill-stone-950" />
-            AI UPSELLING ENGINE ({confidence}% MATCH)
+            {confidence ? `AI UPSELLING ENGINE (${confidence}% MATCH)` : 'AI UPSELLING PENDAMPING'}
           </div>
           <button
             onClick={onClose}
